@@ -96,9 +96,9 @@ Keeps the membership card; cleans selected profile, recommendation and wallet se
 
 ### <img src="https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/TaobaoTravel.png" width="26" height="26" alt=""> Fliggy
 
-Home and travel-detail advertising placements.
+Splash, home, profile, search and travel-channel ad cleanup; adapted from Xingjiu's 2026-12-07 Loon rules, with the upstream script pinned to the reviewed revision.
 
-<sub>Code updated 2026-10-31 · Device verification pending</sub>
+<sub>Code updated 2026-12-07 · Device verification pending (V10.0.15.101)</sub>
 
 [**📲 Install in Surge**](https://link.lxya.de/surge/install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjingchen21%2FSurge-iOS%2Fmain%2FModules%2FFliggy.sgmodule) · [Source](https://github.com/jingchen21/Surge-iOS/blob/main/Modules/Fliggy.sgmodule)
 
