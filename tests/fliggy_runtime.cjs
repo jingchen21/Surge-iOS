@@ -1,15 +1,19 @@
 // SPDX-License-Identifier: MIT
-// Run installed adaptation: node tests/fliggy_runtime.cjs
-// Compare with the pinned upstream (not redistributed):
+// Check the exact rule mapping and pinned URL: node tests/fliggy_runtime.cjs
+// Optional offline run of the original author’s script (not redistributed):
 // node tests/fliggy_runtime.cjs --upstream /path/to/Fliggy/Fliggy.js /path/to/Fliggy/Fliggy.plugin
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const crypto = require('node:crypto');
 const root = path.resolve(__dirname, '..');
 const upstream = process.argv[2] === '--upstream';
-const script = fs.readFileSync(upstream ? process.argv[3] : path.join(root, 'Modules/Scripts/Fliggy.js'), 'utf8');
+const revision = 'b070bea699bd9e95ee8f6c23fa56fbfc1830a396';
+const script = upstream ? fs.readFileSync(process.argv[3], 'utf8') : null;
+const source = upstream ? fs.readFileSync(process.argv[4], 'utf8') : null;
+const digest = value => crypto.createHash('sha256').update(value).digest('hex');
 const sgmodule = fs.readFileSync(path.join(root, 'Modules/Fliggy.sgmodule'), 'utf8');
 const maps = sgmodule.split('[Map Local]')[1].split('[Script]')[0].trim().split(/\r?\n/).filter(Boolean);
 const sourceApis = [
@@ -85,8 +89,13 @@ check('four domain rules and MITM', () => {
     ['h-adashx.ut.fliggy.com','wgo.mmstat.com','log.mmstat.com','s-gm.mmstat.com'].map(x => 'DOMAIN-SUFFIX,' + x + ',REJECT'));
   assert.ok(sgmodule.includes('hostname = %APPEND% acs.m.taobao.com'));
 });
-if (upstream && process.argv[4]) check('compare exact upstream Map Local, Script URL and four domain rules', () => {
-  const source = fs.readFileSync(process.argv[4], 'utf8');
+check('precise upstream script reference and unchanged script parameters', () => {
+  assert.ok(scriptLine.includes('script-path=https://raw.githubusercontent.com/xingjiu29/Fliggy/' + revision + '/Fliggy.js, requires-body=true, binary-body-mode=false, timeout=30'));
+  assert.ok(!scriptLine.includes('max-size='));
+});
+if (upstream) check('compare exact upstream Map Local, Script URL and four domain rules', () => {
+  assert.equal(digest(script), 'd54561a99db9df1977adf637add8a3f60ed4513a4d61bdfc3023dc8e68a43d8d');
+  assert.equal(digest(source), '147ac6a202864fa0d175059f4a489853edc414d79938fdda05039f761e7ad69b');
   const originalMaps = [...source.matchAll(/request if \$\{url\} ~= \/(.*?)\/ then reject_dict\(200\)/g)].map(m=>m[1]);
   assert.deepEqual(maps.map(l=>l.split(' ')[0]), originalMaps);
   assert.equal(scriptLine.match(/pattern=([^,]+)/)[1], source.match(/^http-response (.*?) script-path=/m)[1]);
@@ -97,74 +106,33 @@ const testResponse = (api, input, expected, encoded, nativeCodec = false) => {
   const {result,calls,thrown}=run(api, encoded ? b64(raw) : raw, 200, nativeCodec);
   assert.equal(calls,1); assert.equal(thrown,undefined);
   assert.ok(typeof result.body==='string', 'expected changed body');
-  const value = JSON.parse(encoded ? Buffer.from(result.body,'base64').toString('utf8') : result.body);
+  // The author always emits Base64, regardless of the input representation.
+  const value = JSON.parse(Buffer.from(result.body,'base64').toString('utf8'));
   assert.deepEqual(value,expected);
 };
 for (const [api,input,expected] of cases) {
   check('script URL ' + api, () => assert.ok(pattern.test(url(api))));
-  for (const encoding of ['JSON','Base64']) check(api+' '+encoding, () => testResponse(api,input,expected,encoding==='Base64'));
-  check(api+' Base64 WebView codec', () => testResponse(api,input,expected,true,true));
+  if (upstream) {
+    for (const encoding of ['JSON','Base64']) check(api+' '+encoding+' => upstream Base64', () => testResponse(api,input,expected,encoding==='Base64'));
+  }
 }
 check('unrelated URL not scripted', () => assert.ok(!pattern.test(url('trip.order.get'))));
-function passthrough(api, body, status=200) {
-  const {result,calls,thrown}=run(api,body,status);
-  assert.equal(calls,1);
-  assert.equal(thrown,undefined);
-  assert.deepEqual(result,{});
-}
-for (const [api] of cases) {
-  for (const encoded of [false,true]) check('MTop error passthrough '+api+' '+(encoded?'Base64':'JSON'), () => {
-    const raw=JSON.stringify({ret:['FAIL_SYS_SESSION_EXPIRED::请登录'],data:{message:'保持原样'}});
-    passthrough(api,encoded?b64(raw):raw);
+check('body buffer uses documented Surge iOS default', () => assert.equal(Number(scriptLine.match(/max-size=(-?\d+)/)?.[1] || 1048576),1048576));
+if (upstream) {
+  // Verify original observed behaviour without silently changing it.
+  check('original malformed JSON handling', () => {
+    const {result,calls,thrown}=run(cases[0][0],'{oops');
+    assert.equal(calls,1);
+    assert.deepEqual(result,{});
+    assert.equal(thrown.message,'parse');
   });
-  check('HTTP 503 passthrough '+api, () => passthrough(api, JSON.stringify({data:{badgeDTOList:[1]},ret:['SUCCESS::调用成功']}),503));
-}
-for (const input of [undefined,'','malformed json','{oops','e2JhZA==','[1,2]','null','123','e30=']) {
-  check('invalid/missing/unexpected body '+String(input), () => passthrough(cases[0][0],input));
-}
-check('unmodified valid response stays byte-for-byte unchanged', () => passthrough('trip.badge.query', ' { "ret": ["SUCCESS::调用成功"], "data": {"other":true} } '));
-check('valid Base64 with whitespace and no padding (Unicode)', () => {
-  const [api,input,expected]=cases[1];
-  const raw=b64(JSON.stringify(input)).replace(/=+$/, '').replace(/(.{16})/g,'$1\n');
-  const {result,calls,thrown}=run(api,raw);
-  assert.equal(calls,1); assert.equal(thrown,undefined);
-  assert.deepEqual(JSON.parse(Buffer.from(result.body,'base64').toString('utf8')),expected);
-});
-check('invalid alphabet Base64 passthrough', () => {
-  const raw=b64(JSON.stringify(cases[0][1]));
-  passthrough(cases[0][0],raw.slice(0,8)+'!'+raw.slice(8));
-});
-check('missing response data or invalid success code passes through', () => {
-  const api=cases[0][0];
-  for (const fixture of [{ret:['SUCCESS::调用成功']},{ret:['FAIL_SYS_TOKEN_EXPIRED::令牌过期'],data:{}},{ret:[],data:{}},{ret:['SUCCESS::调用成功','FAIL::错误'],data:{}}]) {
-    passthrough(api,JSON.stringify(fixture));
-  }
-});
-const max = Number(scriptLine.match(/max-size=(-?\d+)/)?.[1] || 1048576);
-check('documented iOS body limit', () => assert.equal(max,1048576));
-for (const encoded of [false,true]) {
-  const step = encoded ? 4 : 1;
-  for (const length of [max-step,max,max+step]) check((encoded?'Base64':'JSON')+' byte size '+length+' (host boundary modeled)', () => {
-    const fixture=success({badgeDTOList:[1],pad:''});
-    const base=Buffer.byteLength(JSON.stringify(fixture));
-    // Base64 size is a multiple of 4; pick a source length that encodes to that exact size.
-    const decodedLength=encoded?length/4*3:length;
-    fixture.data.pad='a'.repeat(decodedLength-base);
-    const json=JSON.stringify(fixture);
-    const body=encoded?b64(json):json;
-    assert.equal(Buffer.byteLength(body),length);
-    // The host gate below models Apple's Surge limit, not a real iOS request.
-    const observed=Buffer.byteLength(body)>max ? {calls:0,result:{}} : run('trip.badge.query',body);
-    if (length>max) {
-      assert.equal(observed.calls,0);
-      assert.deepEqual(observed.result,{});
-    } else {
-      assert.equal(observed.calls,1);assert.equal(observed.thrown,undefined);
-      const output=JSON.parse(encoded?Buffer.from(observed.result.body,'base64').toString('utf8'):observed.result.body);
-      assert.deepEqual(output.data.badgeDTOList,[]);
-      assert.equal(output.data.pad.length,decodedLength-base);
-    }
+  check('original splash script transforms error envelope', () => {
+    const {result,calls,thrown}=run(cases[0][0],JSON.stringify({ret:['FAIL_SYS_SESSION_EXPIRED::请登录'],data:{message:'fixture'}}));
+    assert.equal(calls,1);
+    assert.equal(thrown,undefined);
+    const output=JSON.parse(Buffer.from(result.body,'base64').toString('utf8'));
+    assert.deepEqual(output.ret,['SUCCESS::调用成功']);
   });
 }
-console.log(JSON.stringify({implementation:upstream?'upstream':'Surge adaptation',passed:pass,failed:fail,mapLocal:24,scriptRoutes:6,bodyLimit:'modeled 1 MiB'},null,2));
+console.log(JSON.stringify({implementation:'pinned original upstream',passed:pass,failed:fail,mapLocal:24,scriptRoutes:6,runtimeTested:upstream,deviceTested:false},null,2));
 process.exitCode=fail?1:0;

@@ -15,6 +15,10 @@ CATALOG = json.loads((ROOT / "maintenance/modules/catalog.json").read_text())["m
 ALLOWED = {"Rule", "Script", "MITM", "Map Local", "URL Rewrite", "Body Rewrite", "Header Rewrite", "Host"}
 SCRIPT = re.compile(r"script-path\s*=\s*(https?://[^,\s]+)")
 SECTION = re.compile(r"^\[([^\]]+)\]\s*$", re.M)
+# This exact reviewed revision is linked, not republished. Other external script URLs remain blocked.
+REVIEWED_EXTERNAL = {
+    "Fliggy.sgmodule": "https://raw.githubusercontent.com/xingjiu29/Fliggy/b070bea699bd9e95ee8f6c23fa56fbfc1830a396/Fliggy.js",
+}
 errors = []
 paths = sorted(MODULES.glob("*.sgmodule"))
 catalog_names = {x["file"] for x in CATALOG}
@@ -48,6 +52,8 @@ for file in paths:
             continue
         own_root = RAW.removesuffix("main/")
         if not url.startswith(own_root):
+            if REVIEWED_EXTERNAL.get(file.name) == url:
+                continue
             errors.append(f"{file.name}: unreviewed external script URL {parsed.hostname}")
             continue
         ref_and_path = url[len(own_root):]

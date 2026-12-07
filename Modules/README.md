@@ -96,7 +96,7 @@ Keeps the membership card; cleans selected profile, recommendation and wallet se
 
 ### <img src="https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/TaobaoTravel.png" width="26" height="26" alt=""> Fliggy
 
-Splash, home, profile, search and travel-channel ad cleanup; 24 local mappings and 6 JSON/Base64 response paths tested with synthetic fixtures. V10.0.15.101 device verification pending.
+Splash, home, profile, search and travel-channel ad cleanup; directly uses the reviewed original Xingjiu script and all upstream rules. V10.0.15.101 device verification pending.
 
 <sub>Code updated 2026-12-07 · Device verification pending</sub>
 

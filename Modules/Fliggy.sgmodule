@@ -1,5 +1,5 @@
 #!name=Fliggy - Ad Filter
-#!desc=飞猪开屏、首页、我的、搜索、详情及旅行频道广告净化；修复 JSON/Base64 响应适配，V10.0.15.101 待实机验证。
+#!desc=飞猪开屏、首页、我的、搜索、详情及旅行频道广告净化；原作者脚本直连，V10.0.15.101 待实机验证。
 #!category=Ad Remove
 #!basedOn=iOS
 #!author=杏九（上游） · jingchen21（Surge 适配，AI 辅助）
@@ -9,13 +9,11 @@
 #!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/58/6a/b3/586ab382-a1d2-3a9f-5dfb-611199e05415/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg
 
 # Upstream: https://github.com/xingjiu29/Fliggy/tree/b070bea699bd9e95ee8f6c23fa56fbfc1830a396
-# Independent Surge response handler follows the six upstream endpoint behaviors.
-# Upstream JavaScript is not redistributed; upstream license remains unconfirmed.
+# Original JavaScript is linked at the reviewed revision, not redistributed.
+# Upstream license not confirmed; this adaptation does not grant a third-party license.
 # Map Local preserves the upstream URL substring patterns and HTTP 200 JSON {} response.
 # Shared mmstat domains affect other Alibaba apps; the full upstream rules are retained.
-# Retains JSON/Base64 wire format; invalid/error responses pass through.
-# Keep the iOS 1 MiB buffering limit explicit; larger responses pass through.
-# Synthetic fixtures only; current app version is not device-tested.
+# Upstream script retains its Base64 response handling; current app version is not device-tested.
 
 [Rule]
 DOMAIN-SUFFIX,h-adashx.ut.fliggy.com,REJECT
@@ -50,7 +48,7 @@ mtop\.trip\.ftaxi\.promotion\.cards\.suggest data-type=text data="{}" status-cod
 mtop\.trip\.hotel\.recommend data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
 [Script]
-Fliggy-Remove-Ads = type=http-response, pattern=^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.(?:fliggy\.crm\.screen\.availablesplashstrategies|trip\.badge\.query|trip\.search\.hotword\.rax|fliggy\.traveldetail\.ultron\.detail\.thirdscreen\.get|fliggy\.ssif\.pattern\.home|fliggy\.guide\.pattern\.route)/[0-9.]+, script-path=https://raw.githubusercontent.com/jingchen21/Surge-iOS/main/Modules/Scripts/Fliggy.js, requires-body=true, binary-body-mode=false, max-size=1048576, timeout=30
+Fliggy-Remove-Ads = type=http-response, pattern=^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.(?:fliggy\.crm\.screen\.availablesplashstrategies|trip\.badge\.query|trip\.search\.hotword\.rax|fliggy\.traveldetail\.ultron\.detail\.thirdscreen\.get|fliggy\.ssif\.pattern\.home|fliggy\.guide\.pattern\.route)/[0-9.]+, script-path=https://raw.githubusercontent.com/xingjiu29/Fliggy/b070bea699bd9e95ee8f6c23fa56fbfc1830a396/Fliggy.js, requires-body=true, binary-body-mode=false, timeout=30
 
 [MITM]
 hostname = %APPEND% acs.m.taobao.com

@@ -89,7 +89,7 @@
       "file": "Fliggy.sgmodule",
       "name": "Fliggy",
       "category": "Ad Remove",
-      "description": "Splash, home, profile, search and travel-channel ad cleanup; 24 local mappings and 6 JSON/Base64 response paths tested with synthetic fixtures. V10.0.15.101 device verification pending.",
+      "description": "Splash, home, profile, search and travel-channel ad cleanup; directly uses the reviewed original Xingjiu script and all upstream rules. V10.0.15.101 device verification pending.",
       "icon": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/TaobaoTravel.png",
       "aliases": "飞猪 旅行"
     },

@@ -43,5 +43,5 @@ jobs:
         run: node tests/didi_runtime.cjs
       - name: Check SPDB image filtering
         run: node tests/spdb_runtime.cjs
-      - name: Check Fliggy JSON/Base64 response compatibility
+      - name: Check Fliggy upstream rule mapping
         run: node tests/fliggy_runtime.cjs
