@@ -105,6 +105,7 @@
 !/tests/page_cleanup_runtime.cjs
 !/tests/spdb_runtime.cjs
 !/tests/startup_runtime.cjs
+!/tests/fliggy_runtime.cjs
 
 # Explicitly reject private material even inside allowed folders.
 **/private/
