@@ -1,22 +1,54 @@
 #!name=Fliggy - Ad Filter
-#!desc=Filters advertising placements while keeping travel bookings and orders.
+#!desc=飞猪开屏、首页、我的、搜索、详情及旅行频道广告净化；V10.0.15.101 待实机验证。
 #!category=Ad Remove
 #!basedOn=iOS
+#!author=杏九（上游） · jingchen21（Surge 适配，AI 辅助）
 #!homepage=https://github.com/jingchen21/Surge-iOS
-#!date=2026-10-31
+#!date=2026-12-07
+
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/58/6a/b3/586ab382-a1d2-3a9f-5dfb-611199e05415/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg
+
+# Upstream: https://github.com/xingjiu29/Fliggy/tree/b070bea699bd9e95ee8f6c23fa56fbfc1830a396
+# Original JavaScript is linked at the reviewed revision, not redistributed.
+# Upstream license not confirmed; this adaptation does not grant a third-party license.
+# Map Local preserves the upstream URL substring patterns and HTTP 200 JSON {} response.
+# Shared mmstat domains affect other Alibaba apps; the full upstream rules are retained.
+# Upstream script retains its Base64 response handling; current app version is not device-tested.
 
 [Rule]
-DOMAIN,ad-track.fliggy.com,REJECT
+DOMAIN-SUFFIX,h-adashx.ut.fliggy.com,REJECT
+DOMAIN-SUFFIX,wgo.mmstat.com,REJECT
+DOMAIN-SUFFIX,log.mmstat.com,REJECT
+DOMAIN-SUFFIX,s-gm.mmstat.com,REJECT
 
-[URL Rewrite]
-^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.crm\.popresource - reject
-^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.trip\.guide\.guess\.what\.you\.like - reject
-^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.tripbaymax\.busi\.buyer\.promote\.track - reject
+[Map Local]
+mtop\.fliggy\.crm\.pageresources data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.fliggy\.crm\.popresource data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.fliggy\.crm\.screen\.predict data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.trip\.my\.recommendcard data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.fliggy\.tripzoo\.newcrowd\.couponlist data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.trip\.marketing\.section data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.trip\.hotel\.bnbguessyoulikev2 data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.trip\.hotel\.guess\.recommend data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.trip\.hotel\.homerecommend data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.trip\.hotel\.hotelhome data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.trip\.train\.coupon data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.trip\.train\.queryrecommendroute data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.fliggy\.recommend\.common\.guess\.tab\.feeds data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.trip\.tfsug\.home\.topbanner data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.trip\.traffic\.prefetchresource data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.trip\.train\.homepage data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.trip\.tfsug\.sug\.list data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.trip\.cheap\.flight\.suggest data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.trip\.train\.searchranklist data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.trip\.bus\.bushomepage data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.trip\.tfsug\.home data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.trip\.traffic\.homepage\.gateway data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.trip\.ftaxi\.promotion\.cards\.suggest data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+mtop\.trip\.hotel\.recommend data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
 [Script]
-Fliggy-Marketing = type=http-response, pattern=^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.crm\.screen\.(?:allresource|predict)(?:\/|\?|$), script-path=https://raw.githubusercontent.com/jingchen21/Surge-iOS/main/Modules/Scripts/Fliggy.js, requires-body=true, timeout=30
-Fliggy-Detail = type=http-response, pattern=^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.traveldetail\.ultron\.detail\.firstscreen\.get(?:\/|\?|$), script-path=https://raw.githubusercontent.com/jingchen21/Surge-iOS/main/Modules/Scripts/Fliggy.js, requires-body=true, timeout=30
-Fliggy-Home = type=http-response, pattern=^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.ssif\.pattern\.home(?:\/|\?|$), script-path=https://raw.githubusercontent.com/jingchen21/Surge-iOS/main/Modules/Scripts/Fliggy.js, requires-body=true, timeout=30
+Fliggy-Remove-Ads = type=http-response, pattern=^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.(?:fliggy\.crm\.screen\.availablesplashstrategies|trip\.badge\.query|trip\.search\.hotword\.rax|fliggy\.traveldetail\.ultron\.detail\.thirdscreen\.get|fliggy\.ssif\.pattern\.home|fliggy\.guide\.pattern\.route)/[0-9.]+, script-path=https://raw.githubusercontent.com/xingjiu29/Fliggy/b070bea699bd9e95ee8f6c23fa56fbfc1830a396/Fliggy.js, requires-body=true, binary-body-mode=false, timeout=30
 
 [MITM]
 hostname = %APPEND% acs.m.taobao.com
