@@ -1,5 +1,5 @@
 #!name=Ctrip - Ad Filtering and Navigation Cleanup (Experimental)
-#!desc=Retains the verified splash filter, adds ad-list handling, and experimentally removes selected navigation entries from getAppConfig responses. Results depend on the response schema.
+#!desc=Splash filtering covers the supplied Ctrip V8.98.4 rules (device verification pending), ad-list handling, and experimental navigation cleanup in getAppConfig responses.
 #!category=Ad Remove
 #!openUrl=https://apps.apple.com/app/id379395415
 
@@ -12,7 +12,10 @@ DOMAIN,ma-adx.ctrip.com,REJECT
 ^https?:\/\/mbd\.baidu\.com\/newspage\/api\/getmobads\?page=landingshare(?:&|$) - reject
 
 [Map Local]
-# Splash-ad rule with user-reported positive results; original matching and response format are retained.
+# Splash-ad rule with user-reported positive results on an earlier version.
+# V8.98.4 (2026-12-12): supplied /restapi/soa2/13916/json/tripAds rule is covered by this pattern.
+# Convert reject-dict to Surge Map Local: HTTP 200 with an empty JSON object ({}).
+# Source: user-supplied rule; upstream author unspecified. V8.98.4 device verification pending.
 ^https?:\/\/m\.ctrip\.com\/restapi\/soa2\/[0-9]{4,6}\/(?:(?:json|scjson)\/)?tripAds(?:\.json)?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
 # Added: handle only the explicitly named ad-list endpoint; do not block general configuration, hotel, or flight-search endpoints.
