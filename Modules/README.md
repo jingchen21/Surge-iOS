@@ -130,7 +130,7 @@ Selected splash and promotional content
 
 Homepage ads, feeds, popups, tab bar, profile and product recommendations. Based on Kelee; device validation pending.
 
-<sub>Code updated 2026-10-31 · Device verification pending</sub>
+<sub>Code updated 2026-12-12 · Device verification pending</sub>
 
 [**📲 Install in Surge**](https://link.lxya.de/surge/install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjingchen21%2FSurge-iOS%2Fmain%2FModules%2FHema.sgmodule) · [Source](https://github.com/jingchen21/Surge-iOS/blob/main/Modules/Hema.sgmodule)
 
