@@ -61,7 +61,7 @@ Sponsored cards and selected promoted feed sections.
 
 Splash and advertising responses
 
-<sub>Code updated 2026-10-31 · Experimental · not device-verified</sub>
+<sub>Code updated 2026-12-12 · Experimental · not device-verified</sub>
 
 [**📲 Install in Surge**](https://link.lxya.de/surge/install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjingchen21%2FSurge-iOS%2Fmain%2FModules%2FCtrip-AdFilter.sgmodule) · [Source](https://github.com/jingchen21/Surge-iOS/blob/main/Modules/Ctrip-AdFilter.sgmodule)
 
