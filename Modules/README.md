@@ -106,7 +106,7 @@ Splash, home, profile, search and travel-channel ad cleanup; directly uses the r
 
 Keeps home goods, profile level, favorites and trades; removes dynamic home categories and lower profile promotions.
 
-<sub>Code updated 2026-11-04 · Device checked 2026-11-03</sub>
+<sub>Code updated 2026-12-24 · Device checked 2026-11-03</sub>
 
 [**📲 Install in Surge**](https://link.lxya.de/surge/install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjingchen21%2FSurge-iOS%2Fmain%2FModules%2FGoofish.sgmodule) · [Source](https://github.com/jingchen21/Surge-iOS/blob/main/Modules/Goofish.sgmodule)
 
