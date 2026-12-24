@@ -9,11 +9,11 @@ const {execFileSync} = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 let cases = 0;
-function clean(file, url, input) {
+function clean(file, url, input, status = 200) {
   let output, calls = 0;
   vm.runInNewContext(read(file), {
     $request: {url, headers: {}},
-    $response: {body: typeof input === 'string' ? input : JSON.stringify(input)},
+    $response: {status, body: typeof input === 'string' ? input : JSON.stringify(input)},
     $done(value) { output = value || {}; calls++; },
   }, {timeout: 1000});
   assert.equal(calls, 1);
@@ -50,6 +50,43 @@ assert.equal(result.data.widgetReturnDO, undefined);
 const amdcPattern = read('Modules/Goofish.sgmodule').split('\n').find(line => line.startsWith('^http:')).split(' data-type=')[0];
 assert(new RegExp(amdcPattern).test('http://amdc.m.taobao.com/amdc/mobileDispatch?x=1&appkey=12431167'));
 assert(!new RegExp(amdcPattern).test('http://amdc.m.taobao.com/amdc/mobileDispatch?appkey=99999'));
+
+const launchUrl = 'mtop.taobao.idlecommerce.splash.async.ads';
+const launch = {ret: ['SUCCESS'], data: {adMap: {slot: 1}, next: 'keep'}};
+const emptyLaunch = {ret: ['SUCCESS'], data: {adMap: {}, next: 'keep'}};
+assert.deepEqual(goofish(launchUrl, launch), emptyLaunch);
+assert.deepEqual(goofish(launchUrl, emptyLaunch), emptyLaunch);
+assert.deepEqual(goofish(launchUrl, {data: {next: 'keep'}}), {data: {next: 'keep'}});
+assert.deepEqual(clean('Modules/Scripts/Goofish.js', 'https://acs.m.goofish.com/gw/' + launchUrl, launch, 500), launch);
+
+const widgetItem = type => ({data: {clickParam: {args: {cardType: type}}}});
+const widget = {data: {homeTopList: [{sectionType: 'keep'}], sections: [
+  widgetItem('mamaAD'), goods[0], widgetItem('homeMultiBanner'), goods[1],
+]}};
+assert.deepEqual(goofish('mtop.taobao.idlehome.widget.refresh.get', widget), {
+  data: {...widget.data, sections: goods},
+});
+
+const promoKey = 'Basic_Native_spn_marketing_module';
+const detailAd = {key: promoKey, data: {template: {name: 'marketing_module_bargain_activity'}}};
+const keepComponents = [{key: promoKey, data: {template: {name: 'normal'}}}, {key: 'payment'}, null];
+const detail = components => ({data: {flowData: {body: {sections: [
+  {components}, {untouched: true},
+]}}}});
+assert.deepEqual(goofish('mtop.taobao.idle.awesome.detail.unit', detail([detailAd, ...keepComponents])),
+  detail(keepComponents));
+
+const goofishPattern = read('Modules/Goofish.sgmodule').match(/^Goofish-Clean = .*?pattern=([^,]+),/m);
+assert(goofishPattern);
+const goofishRoute = new RegExp(goofishPattern[1]);
+for (const host of ['acs.m.goofish.com', 'g-acs.m.goofish.com']) {
+  for (const endpoint of [launchUrl, 'mtop.taobao.idlehome.widget.refresh.get', 'mtop.taobao.idle.awesome.detail.unit']) {
+    const url = 'https://' + host + '/gw/' + endpoint;
+    assert(goofishRoute.test(url + '/1.0/'));
+    assert(!goofishRoute.test(url + '.other/1.0/'));
+  }
+  assert(!goofishRoute.test('https://' + host + '/gw/mtop.taobao.idle.trade.full.info/1.0/'));
+}
 
 const pupu = input => clean('Modules/Scripts/PuPuMall.js', 'https://j1.pupuapi.com/client/marketing/advertisement/v1?region_codes=1,2,50,100,140,2400', input);
 const home = {region_code: 1, positions: [{component_code: 120, value: 'normal goods'}]};

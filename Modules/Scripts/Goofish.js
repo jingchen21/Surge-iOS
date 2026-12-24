@@ -80,6 +80,36 @@ function cleanApiResponse(url, body) {
 
   let changed = false;
   switch (match[1].toLowerCase()) {
+    // Additional ad surfaces observed in muktsoen/SurgeRules (ccyykk666 / Kelee).
+    // Preserve response envelopes and unknown widgets or detail components.
+    // The new branches touch successful JSON responses only.
+    case 'mtop.taobao.idlecommerce.splash.async.ads':
+      if (Number($response.status || $response.statusCode || 200) !== 200) break;
+      if (data.adMap && typeof data.adMap === 'object' && !Array.isArray(data.adMap) &&
+          Object.keys(data.adMap).length > 0) {
+        data.adMap = {};
+        changed = true;
+      }
+      break;
+    case 'mtop.taobao.idlehome.widget.refresh.get':
+      if (Number($response.status || $response.statusCode || 200) !== 200) break;
+      changed = filterArray(data, 'sections', (item) => {
+        const cardType = getNested(item, ['data', 'clickParam', 'args', 'cardType']);
+        return cardType !== 'homeMultiBanner' && cardType !== 'mamaAD';
+      });
+      break;
+    case 'mtop.taobao.idle.awesome.detail.unit': {
+      if (Number($response.status || $response.statusCode || 200) !== 200) break;
+      const sections = getNested(data, ['flowData', 'body', 'sections']);
+      if (!Array.isArray(sections)) break;
+      for (const section of sections) {
+        changed = filterArray(section, 'components', (item) =>
+          !item || item.key !== 'Basic_Native_spn_marketing_module' ||
+          getNested(item, ['data', 'template', 'name']) !== 'marketing_module_bargain_activity'
+        ) || changed;
+      }
+      break;
+    }
     case 'mtop.taobao.idle.user.strategy.list':
       data.strategies = [{}];
       changed = true;
