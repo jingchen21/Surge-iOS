@@ -1,14 +1,8 @@
-#!name=美团去广告 - Horn通道适配 12.68.201
-#!desc=保留分类兼容修复与购物车顶部券脚本；新增 Horn 通道适配，使底栏小团与购物车接口走可脚本路径（上午实测小团可消失）。
+#!name=美团 · 页面净化与骑行兼容
+#!desc=保留开屏、底栏、推荐、搜索、助手和购物车净化。骑行、会员和外卖共用的 16 个网络目标交回正常分流。请停用旧版美团和猫眼拦截模块。
 #!category=Ad Remove
 
 [Rule]
-DOMAIN,shark-mt.meituan.com,REJECT,extended-matching
-DOMAIN,shark-default.meituan.com,REJECT,extended-matching
-DOMAIN,shark-dp.meituan.com,REJECT,extended-matching
-DOMAIN,shark-ps.meituan.com,REJECT,extended-matching
-DOMAIN,shark-wm.sankuai.com,REJECT,extended-matching
-DOMAIN,shark.dianping.com,REJECT,extended-matching
 DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT,extended-matching
 DOMAIN,httpdnsmultiapi.meituan.com,REJECT,extended-matching
 DOMAIN,httpdnsmultiapivip.meituan.com,REJECT,extended-matching
@@ -26,12 +20,8 @@ IP-CIDR,202.90.108.67/32,REJECT,no-resolve
 IP-CIDR,202.90.110.36/32,REJECT,no-resolve
 IP-CIDR,202.90.108.54/32,REJECT,no-resolve
 IP-CIDR,202.90.108.55/32,REJECT,no-resolve
-IP-CIDR,203.76.217.51/32,REJECT,no-resolve
 IP-CIDR,203.76.217.53/32,REJECT,no-resolve
-IP-CIDR,103.202.146.30/32,REJECT,no-resolve
 IP-CIDR,103.202.146.49/32,REJECT,no-resolve
-IP-CIDR,103.63.160.69/32,REJECT,no-resolve
-IP-CIDR,103.37.155.77/32,REJECT,no-resolve
 IP-CIDR,103.37.155.60/32,REJECT,no-resolve
 IP-CIDR,111.230.0.200/32,REJECT,no-resolve
 IP-CIDR,139.9.47.231/32,REJECT,no-resolve
@@ -39,7 +29,6 @@ IP-CIDR,121.37.4.167/32,REJECT,no-resolve
 IP-CIDR,119.29.126.219/32,REJECT,no-resolve
 IP-CIDR,106.55.217.56/32,REJECT,no-resolve
 IP-CIDR,103.37.152.224/32,REJECT,no-resolve
-IP-CIDR,42.193.128.160/32,REJECT,no-resolve
 IP-CIDR6,2405:1480:3000:303b::303b/128,REJECT,no-resolve
 IP-CIDR6,2405:1480:1000:3::1e/128,REJECT,no-resolve
 IP-CIDR6,2405:1480:1000:4::15/128,REJECT,no-resolve
@@ -50,7 +39,7 @@ IP-CIDR6,2402:4e00:40:40::2:373/128,REJECT,no-resolve
 ^http://103\.37\.155\.60/fetch - reject
 
 [Script]
-# Horn 通道适配：让 indexTab / shoppingCartEntry 走可 MITM 的普通 HTTP（上午实测可去掉小团）
+# Horn 适配仅处理底栏和购物车入口。保留原有 HTTPDNS 与 mquic 规则。
 MT-Horn-request = type=http-request,pattern=^https://h\.meituan\.com/horn_ios/mergeRequest(?:\?|$),requires-body=true,max-size=524288,timeout=3,script-path=https://raw.githubusercontent.com/jingchen21/Surge-iOS/main/Modules/Scripts/MeituanHornRequest.js
 MT-Horn-response = type=http-response,pattern=^https://h\.meituan\.com/horn_ios/mergeRequest(?:\?|$),requires-body=true,max-size=524288,timeout=3,script-path=https://raw.githubusercontent.com/jingchen21/Surge-iOS/main/Modules/Scripts/MeituanHornResponse.js
 MT-1 = type=http-response,pattern=^https?://apimobile\.meituan\.com/aggroup/indexTab,script-path=https://raw.githubusercontent.com/jingchen21/Surge-iOS/main/maintenance/apps/source/MT.js,requires-body=true

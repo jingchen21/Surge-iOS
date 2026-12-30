@@ -1,6 +1,6 @@
 # Surge iOS Modules
 
-**34 modules** · **32 Ad Remove** · **1 Hack VIP** · **1 Utilities**
+**35 modules** · **33 Ad Remove** · **1 Hack VIP** · **1 Utilities**
 
 [📱 Open mobile installer](https://jingchen21.github.io/Surge-iOS/) · [📁 Source files](https://github.com/jingchen21/Surge-iOS/tree/main/Modules)
 
@@ -45,7 +45,7 @@ Homepage feed and identified search-result ads
 
 Splash and countdown handling
 
-<sub>Code updated 2026-10-31 · Device checked 2026-10-31</sub>
+<sub>Code updated 2026-12-27 · Device checked 2026-10-31</sub>
 
 [**📲 Install in Surge**](https://link.lxya.de/surge/install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjingchen21%2FSurge-iOS%2Fmain%2FModules%2FChinaMobile.sgmodule) · [Source](https://github.com/jingchen21/Surge-iOS/blob/main/Modules/ChinaMobile.sgmodule)
 
@@ -92,7 +92,7 @@ Keeps the membership card; cleans selected profile, recommendation and wallet se
 </details>
 
 <details>
-<summary><strong>E–M</strong> · 12 modules</summary>
+<summary><strong>E–M</strong> · 13 modules</summary>
 
 ### <img src="https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/TaobaoTravel.png" width="26" height="26" alt=""> Fliggy
 
@@ -174,11 +174,19 @@ Video ads and promotions
 
 [**📲 Install in Surge**](https://link.lxya.de/surge/install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjingchen21%2FSurge-iOS%2Fmain%2FModules%2FMangoTV.sgmodule) · [Source](https://github.com/jingchen21/Surge-iOS/blob/main/Modules/MangoTV.sgmodule)
 
+### <img src="https://raw.githubusercontent.com/xingjiu29/Maoyan/main/Maoyan.png" width="26" height="26" alt=""> Maoyan
+
+Movie, show, search and home cleanup with 17 settings. No shared IP blocks.
+
+<sub>Code updated 2026-12-30 · Device verification pending</sub>
+
+[**📲 Install in Surge**](https://link.lxya.de/surge/install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjingchen21%2FSurge-iOS%2Fmain%2FModules%2FMaoyan.sgmodule) · [Source](https://github.com/jingchen21/Surge-iOS/blob/main/Modules/Maoyan.sgmodule)
+
 ### <img src="https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/MeiTuan.png" width="26" height="26" alt=""> Meituan
 
-Xiaotuan Horn transport fix; preserves category loading and existing cart filtering
+Page cleanup with scoped Horn routing for tabs and cart. Leaves shared ride and delivery connections available.
 
-<sub>Code updated 2026-11-02 · Device verification pending</sub>
+<sub>Code updated 2026-12-30 · Device verification pending</sub>
 
 [**📲 Install in Surge**](https://link.lxya.de/surge/install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjingchen21%2FSurge-iOS%2Fmain%2FModules%2FMeituan.sgmodule) · [Source](https://github.com/jingchen21/Surge-iOS/blob/main/Modules/Meituan.sgmodule)
 

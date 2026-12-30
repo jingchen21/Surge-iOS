@@ -1,5 +1,7 @@
 # Meituan store-category loading fix
 
+> Historical notes. The current [Meituan](../Modules/Meituan.sgmodule) and [Maoyan](../Modules/Maoyan.sgmodule) modules leave five TCP addresses, five QUIC addresses and six Shark hosts to normal routing. Disable overlapping legacy modules before enabling the pair. The original rule counts below describe the earlier release.
+
 
 ## Issue and evidence
 

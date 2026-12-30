@@ -12,14 +12,25 @@ INPUT = ROOT / 'maintenance/apps/source'
 RAW = 'https://raw.githubusercontent.com/jingchen21/Surge-iOS/main/'
 QX_SOURCE = 'https://github.com/ZenmoFeiShi/Qx/blob/3e442e78e95be2c71153e55560a977ea42495f27/'
 
-# This connection group repeatedly hit REJECT during store category loading.
-# Keep the upstream snapshot intact; let the normal routing rules handle these IPs.
-MEITUAN_CLASSIFICATION_CONFLICTS = frozenset({
+# Leave shared TCP/QUIC endpoints and Shark hostnames to the user's routing rules.
+# Review changes against the QX snapshot before publishing new transport rules.
+MEITUAN_TRANSPORT_CONFLICTS = frozenset({
     'IP-CIDR,203.76.217.241/32,REJECT,no-resolve',
     'IP-CIDR,203.76.217.243/32,REJECT,no-resolve',
     'IP-CIDR,101.50.8.64/32,REJECT,no-resolve',
     'IP-CIDR,103.63.160.64/32,REJECT,no-resolve',
     'IP-CIDR,119.29.48.215/32,REJECT,no-resolve',
+    'IP-CIDR,103.37.155.77/32,REJECT,no-resolve',
+    'IP-CIDR,103.63.160.69/32,REJECT,no-resolve',
+    'IP-CIDR,103.202.146.30/32,REJECT,no-resolve',
+    'IP-CIDR,203.76.217.51/32,REJECT,no-resolve',
+    'IP-CIDR,42.193.128.160/32,REJECT,no-resolve',
+    'DOMAIN,shark-mt.meituan.com,REJECT',
+    'DOMAIN,shark-default.meituan.com,REJECT',
+    'DOMAIN,shark-dp.meituan.com,REJECT',
+    'DOMAIN,shark-ps.meituan.com,REJECT',
+    'DOMAIN,shark-wm.sankuai.com,REJECT',
+    'DOMAIN,shark.dianping.com,REJECT',
 })
 
 
@@ -179,7 +190,7 @@ def planned_outputs():
         'Modules/TencentVideo.sgmodule': tencent,
         'Modules/TxvideoAD.sgmodule': tencent,
     }
-    # Preserve upstream scripts and actions apart from the scoped category fix.
+    # Preserve upstream scripts and actions apart from the reviewed transport exclusions.
     metadata, rules, routes, hosts = parse(texts['MT.snippet'])
     scripts = [r for r in routes if r['action'] == 'script-response-body']
     rejects = [r for r in routes if r['action'] == 'reject']
@@ -187,16 +198,16 @@ def planned_outputs():
         raise ValueError('Unexpected ZenmoFeiShi QX rules; review conversion')
     if any(not (r['argument'] or '').endswith('/MT.js') for r in scripts):
         raise ValueError('Unexpected Meituan response script source')
-    if not MEITUAN_CLASSIFICATION_CONFLICTS.issubset(rules):
-        raise ValueError('Meituan category conflict rules changed; review the local adaptation')
-    rules = [r for r in rules if r not in MEITUAN_CLASSIFICATION_CONFLICTS]
-    app = header('美团去广告 - Horn通道适配 12.68.201',
-                 '保留分类兼容修复与购物车顶部券脚本；新增 Horn 通道适配，使底栏小团与购物车接口走可脚本路径（上午实测小团可消失）。',
+    if not MEITUAN_TRANSPORT_CONFLICTS.issubset(rules):
+        raise ValueError('Meituan transport rules changed; review the local adaptation')
+    rules = [r for r in rules if r not in MEITUAN_TRANSPORT_CONFLICTS]
+    app = header('美团 · 页面净化与骑行兼容',
+                 '保留开屏、底栏、推荐、搜索、助手和购物车净化。骑行、会员和外卖共用的 16 个网络目标交回正常分流。请停用旧版美团和猫眼拦截模块。',
                  metadata.get('author', ''))
     app += '\n[Rule]\n' + '\n'.join(
         r + ',extended-matching' if r.startswith('DOMAIN') else r for r in rules)
     app += '\n\n[URL Rewrite]\n' + '\n'.join(r['pattern'] + ' - reject' for r in rejects)
-    app += '\n\n[Script]\n# Horn 通道适配：让 indexTab / shoppingCartEntry 走可 MITM 的普通 HTTP（上午实测可去掉小团）'
+    app += '\n\n[Script]\n# Horn 适配仅处理底栏和购物车入口。保留原有 HTTPDNS 与 mquic 规则。'
     horn_pattern = r'^https://h\.meituan\.com/horn_ios/mergeRequest(?:\?|$)'
     for phase in ('request', 'response'):
         app += ('\nMT-Horn-' + phase + ' = type=http-' + phase + ',pattern=' + horn_pattern
