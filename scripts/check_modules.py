@@ -17,7 +17,6 @@ SCRIPT = re.compile(r"script-path\s*=\s*(https?://[^,\s]+)")
 SECTION = re.compile(r"^\[([^\]]+)\]\s*$", re.M)
 # This exact reviewed revision is linked, not republished. Other external script URLs remain blocked.
 REVIEWED_EXTERNAL = {
-    "Maoyan.sgmodule": "https://raw.githubusercontent.com/xingjiu29/Maoyan/c62c7d97bdfb3398fae225111cb338a318d7d056/Maoyan.js",
     "Fliggy.sgmodule": "https://raw.githubusercontent.com/xingjiu29/Fliggy/b070bea699bd9e95ee8f6c23fa56fbfc1830a396/Fliggy.js",
 }
 errors = []

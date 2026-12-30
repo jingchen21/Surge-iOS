@@ -9,7 +9,7 @@ const files=fs.readdirSync(path.join(root,'Modules')).filter(x=>x.endsWith('.sgm
 if(JSON.stringify(files)!==JSON.stringify(listed))throw Error('Catalog does not cover all Modules/*.sgmodule');
 for(const m of mods){
  const s=read('Modules/'+m.file);
- if(!/^#!name\s*=/m.test(s)||!s.split(/\r?\n/).includes('#!category='+(m.sourceCategory||m.category)))throw Error('Invalid name or category: '+m.file);
+ if(!/^#!name\s*=/m.test(s)||!s.includes('#!category='+m.category))throw Error('Invalid name or category: '+m.file);
  m.updated=cp.execFileSync('git',['log','-1','--format=%cs','--','Modules/'+m.file],{cwd:root,encoding:'utf8'}).trim();
  if(!/^\d{4}-\d{2}-\d{2}$/.test(m.updated))throw Error('Full Git history needed for '+m.file);
  m.url=raw+encodeURIComponent(m.file);

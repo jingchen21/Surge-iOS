@@ -137,25 +137,17 @@ const expected = qx.split(/\r?\n/).map(line => {
 }).filter(Boolean);
 const actual = core.match(/\[Rule\]\n([\s\S]*?)\n\n\[URL Rewrite\]/)[1].split('\n');
 assert.equal(expected.length,46);
-const transportConflicts = new Set([
+const categoryConflictRules = new Set([
   'IP-CIDR,203.76.217.241/32,REJECT,no-resolve',
   'IP-CIDR,203.76.217.243/32,REJECT,no-resolve',
   'IP-CIDR,101.50.8.64/32,REJECT,no-resolve',
   'IP-CIDR,103.63.160.64/32,REJECT,no-resolve',
   'IP-CIDR,119.29.48.215/32,REJECT,no-resolve',
-  ...['103.37.155.77','103.63.160.69','103.202.146.30','203.76.217.51','42.193.128.160']
-    .map(ip=>'IP-CIDR,'+ip+'/32,REJECT,no-resolve'),
-  ...['shark-mt.meituan.com','shark-default.meituan.com','shark-dp.meituan.com',
-      'shark-ps.meituan.com','shark-wm.sankuai.com','shark.dianping.com']
-    .map(host=>'DOMAIN,'+host+',REJECT,extended-matching'),
 ]);
-assert.equal(expected.filter(rule=>transportConflicts.has(rule)).length,16);
-assert.equal(actual.length,32);
-assert.deepEqual(actual,[
-  ...expected.filter(rule=>!transportConflicts.has(rule)),
-  'AND,((IP-CIDR,119.29.48.215/32,no-resolve),(DEST-PORT,443),(PROTOCOL,TCP),(NOT,((PROTOCOL,HTTPS)))),DIRECT',
-  'AND,((IP-CIDR,42.193.128.160/32,no-resolve),(DEST-PORT,443),(PROTOCOL,QUIC)),DIRECT'
-]);
+assert.equal(expected.filter(rule=>categoryConflictRules.has(rule)).length,5);
+assert.equal(actual.length,41);
+assert.deepEqual(actual,expected.filter(rule=>!categoryConflictRules.has(rule)));
+assert.equal(actual.some(rule=>/,DIRECT(?:,|$)/.test(rule)),false);
 const unescapeQx = value => value.split('\\/').join('/');
 const qxRewrites = qx.split(/\r?\n/).filter(x=>/ url reject$/.test(x)).map(x=>unescapeQx(x.split(' url reject')[0])+' - reject');
 assert.equal(qxRewrites.length,2);

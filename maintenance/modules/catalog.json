@@ -37,7 +37,6 @@
     {
       "file": "ChinaMobile.sgmodule",
       "name": "China Mobile",
-      "sourceCategory": "中国移动",
       "category": "Ad Remove",
       "description": "Splash and countdown handling",
       "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/ChinaMobile.png",
@@ -167,18 +166,10 @@
       "aliases": "芒果TV"
     },
     {
-      "file": "Maoyan.sgmodule",
-      "name": "Maoyan",
-      "category": "Ad Remove",
-      "description": "Movie, show, search and home cleanup with 17 settings. No shared IP blocks.",
-      "icon": "https://raw.githubusercontent.com/xingjiu29/Maoyan/main/Maoyan.png",
-      "aliases": "猫眼 猫眼电影"
-    },
-    {
       "file": "Meituan.sgmodule",
       "name": "Meituan",
       "category": "Ad Remove",
-      "description": "Page cleanup with scoped Horn routing for tabs and cart. Leaves shared ride and delivery connections available.",
+      "description": "Xiaotuan Horn transport fix; preserves category loading and existing cart filtering",
       "icon": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/MeiTuan.png",
       "aliases": "美团"
     },
