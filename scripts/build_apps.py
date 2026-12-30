@@ -202,10 +202,16 @@ def planned_outputs():
         raise ValueError('Meituan transport rules changed; review the local adaptation')
     rules = [r for r in rules if r not in MEITUAN_TRANSPORT_CONFLICTS]
     app = header('美团 · 页面净化与骑行兼容',
-                 '保留开屏、底栏、推荐、搜索、助手和购物车净化。骑行、会员和外卖共用的 16 个网络目标交回正常分流。请停用旧版美团和猫眼拦截模块。',
+                 '保留开屏、底栏、推荐、搜索、助手和购物车净化。解除骑行、会员和外卖通道拦截，两个共享网段中的特定接入点按协议直连。请停用旧版美团和猫眼拦截模块。',
                  metadata.get('author', ''))
     app += '\n[Rule]\n' + '\n'.join(
         r + ',extended-matching' if r.startswith('DOMAIN') else r for r in rules)
+    # Exact IP/port/protocol exceptions only. Broad route lists may divert these
+    # native app connections abroad even after the original rejects are removed.
+    app += ('\nAND,((IP-CIDR,119.29.48.215/32,no-resolve),(DEST-PORT,443),'
+            '(PROTOCOL,TCP),(NOT,((PROTOCOL,HTTPS)))),DIRECT'
+            '\nAND,((IP-CIDR,42.193.128.160/32,no-resolve),(DEST-PORT,443),'
+            '(PROTOCOL,QUIC)),DIRECT')
     app += '\n\n[URL Rewrite]\n' + '\n'.join(r['pattern'] + ' - reject' for r in rejects)
     app += '\n\n[Script]\n# Horn 适配仅处理底栏和购物车入口。保留原有 HTTPDNS 与 mquic 规则。'
     horn_pattern = r'^https://h\.meituan\.com/horn_ios/mergeRequest(?:\?|$)'

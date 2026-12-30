@@ -68,7 +68,7 @@
     },
     {
       "destination_path": "Modules/Meituan.sgmodule",
-      "destination_sha256": "d7af7187795da1d0eed2b7e7908dcdc413270448f97b4a20bd688442dcc8c305"
+      "destination_sha256": "6410fc597082da45ac79e51ba465a646092e9181243019411ec570a349b35e52"
     },
     {
       "destination_path": "Modules/MeituanMiniProgram.sgmodule",

@@ -1,6 +1,6 @@
 # Meituan UI transport compatibility
 
-> Historical notes. The current [Meituan](../Modules/Meituan.sgmodule) and [Maoyan](../Modules/Maoyan.sgmodule) modules leave five TCP addresses, five QUIC addresses and six Shark hosts to normal routing. Disable overlapping legacy modules before enabling the pair. The original rule counts below describe the earlier release.
+> Historical notes. The current [Meituan](../Modules/Meituan.sgmodule) and [Maoyan](../Modules/Maoyan.sgmodule) modules remove the shared transport rejects. Two native connections have narrow direct exceptions on port 443 (119.29.48.215 TCP excluding HTTPS and 42.193.128.160 QUIC). The remaining eight IPs and six Shark hosts use normal routing. Disable overlapping legacy modules before enabling the pair. The original rule counts below describe the earlier release.
 
 The existing `Modules/Meituan.sgmodule` URL now includes the Horn transport adapter tested on 2026-10-31. The user identified this adapter as the version that removed the bottom Xiaotuan entry. It is merged into the main module rather than published as a second module to enable alongside it.
 

@@ -150,9 +150,12 @@ const transportConflicts = new Set([
     .map(host=>'DOMAIN,'+host+',REJECT,extended-matching'),
 ]);
 assert.equal(expected.filter(rule=>transportConflicts.has(rule)).length,16);
-assert.equal(actual.length,30);
-assert.deepEqual(actual,expected.filter(rule=>!transportConflicts.has(rule)));
-assert.equal(actual.some(rule=>/,DIRECT(?:,|$)/.test(rule)),false);
+assert.equal(actual.length,32);
+assert.deepEqual(actual,[
+  ...expected.filter(rule=>!transportConflicts.has(rule)),
+  'AND,((IP-CIDR,119.29.48.215/32,no-resolve),(DEST-PORT,443),(PROTOCOL,TCP),(NOT,((PROTOCOL,HTTPS)))),DIRECT',
+  'AND,((IP-CIDR,42.193.128.160/32,no-resolve),(DEST-PORT,443),(PROTOCOL,QUIC)),DIRECT'
+]);
 const unescapeQx = value => value.split('\\/').join('/');
 const qxRewrites = qx.split(/\r?\n/).filter(x=>/ url reject$/.test(x)).map(x=>unescapeQx(x.split(' url reject')[0])+' - reject');
 assert.equal(qxRewrites.length,2);
